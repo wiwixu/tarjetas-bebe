@@ -1,0 +1,9 @@
+{
+  "appId": "com.wiwixu.tarjetasbebe",
+  "appName": "Tarjetas Bebe",
+  "webDir": "www",
+  "server": {
+    "url": "https://bebetarjetas.wiwixu.com",
+    "cleartext": false
+  }
+}

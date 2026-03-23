@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Tarjetas Bebe</string>
+    <string name="title_activity_main">Tarjetas Bebe</string>
+    <string name="package_name">com.wiwixu.tarjetasbebe</string>
+    <string name="custom_url_scheme">com.wiwixu.tarjetasbebe</string>
+</resources>

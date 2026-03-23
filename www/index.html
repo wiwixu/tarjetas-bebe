@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Libro de Aprendizaje</title>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BFQTXBKQZQ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-BFQTXBKQZQ');
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #fdf8f3;
+      min-height: 100vh;
+      padding: 1.5rem 1rem 3rem;
+    }
+    h1 { text-align: center; font-size: 22px; font-weight: 500; color: #3C3489; margin-bottom: 1.5rem; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; justify-content: center; }
+    .tab-btn {
+      padding: 8px 20px; border-radius: 999px; border: 1.5px solid #ccc;
+      background: #fff; color: #555; font-size: 15px; cursor: pointer;
+      transition: all 0.15s; font-family: inherit;
+    }
+    .tab-btn.active { background: #EEEDFE; color: #3C3489; border-color: #AFA9EC; font-weight: 600; }
+
+    /* Layout split */
+    .split-layout { display: flex; gap: 16px; max-width: 1100px; margin: 0 auto; align-items: flex-start; }
+    .left-col { flex: 0 0 auto; width: 320px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .right-col { flex: 1; min-width: 0; }
+
+    /* Grid animales */
+    .grid-full { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; max-width: 1100px; margin: 0 auto; }
+
+    /* Carta base */
+    .card {
+      background: #fff; border: 1.5px solid #e5e5e5; border-radius: 18px;
+      padding: 1.2rem 0.5rem; text-align: center; cursor: pointer; transition: transform 0.1s;
+      user-select: none; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .card:active { transform: scale(0.93); }
+    .card.bounce { animation: bounce 0.35s ease; }
+    @keyframes bounce {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.12); }
+      70%  { transform: scale(0.95); }
+      100% { transform: scale(1); }
+    }
+
+    /* Cartas de letras */
+    .letter-card { min-height: 100px; justify-content: center; }
+    .letter-card .card-letter { font-size: 52px; font-weight: 600; line-height: 1; }
+    .letter-card .card-type   { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.7; }
+
+    /* Cartas de colores — mismo tamaño que letras */
+    .color-card { min-height: 100px; justify-content: center; }
+    .color-card .card-emoji  { font-size: 48px; line-height: 1; }
+    .color-card .card-label  { font-size: 13px; font-weight: 600; }
+
+    /* Cartas de animales */
+    .animal-card .card-emoji { font-size: 58px; line-height: 1; }
+    .animal-card .card-word  { font-size: 15px; font-weight: 600; color: #222; }
+    .animal-card .card-sub   { font-size: 12px; color: #888; }
+
+    /* Panel derecho */
+    .detail-panel {
+      background: #fff; border: 1.5px solid #e5e5e5; border-radius: 20px;
+      padding: 1.4rem; animation: fadeIn 0.18s ease; min-height: 200px;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: translateX(0); } }
+    .detail-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+    .detail-big-letter { font-size: 52px; font-weight: 600; line-height: 1; }
+
+    /* Tarjetas del panel derecho */
+    .detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+    .detail-card {
+      background: #fdf8f3; border: 1.5px solid #e5e5e5; border-radius: 14px;
+      padding: 1.1rem 0.5rem; text-align: center; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 8px; transition: transform 0.1s;
+    }
+    .detail-card:active { transform: scale(0.93); }
+    .detail-card.bounce { animation: bounce 0.35s ease; }
+    .detail-card-emoji { font-size: 48px; line-height: 1; }
+    .detail-card-word  { font-size: 13px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1>Libro de aprendizaje</h1>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="setTab('letras', this)">Abecedario</button>
+    <button class="tab-btn" onclick="setTab('colores', this)">Colores</button>
+    <button class="tab-btn" onclick="setTab('animales', this)">Animales</button>
+  </div>
+  <div id="mainArea"></div>
+
+  <script>
+    const VOCALES = new Set(["A","E","I","O","U"]);
+
+    const letrasData = {
+      A: { color: "#FAECE7", textColor: "#993C1D", items: [
+        { emoji: "🦅", word: "Águila" },
+        { emoji: "🐝", word: "Abeja" },
+        { emoji: "🕷️", word: "Araña" },
+        { emoji: "🦡", word: "Armadillo" },
+        { emoji: "🐊", word: "Anfibio" },
+        { emoji: "🦢", word: "Avestruz" },
+        { emoji: "🌳", word: "Árbol" },
+        { emoji: "✈️", word: "Avión" },
+        { emoji: "🥑", word: "Aguacate" },
+        { emoji: "🌊", word: "Agua" },
+        { emoji: "🧄", word: "Ajo" },
+      ]},
+      B: { color: "#E6F1FB", textColor: "#185FA5", items: [
+        { emoji: "🐳", word: "Ballena" },
+        { emoji: "🐋", word: "Ballena azul" },
+        { emoji: "🦬", word: "Bisonte" },
+        { emoji: "🐃", word: "Búfalo" },
+        { emoji: "🫏", word: "Burro" },
+        { emoji: "🐂", word: "Buey" },
+        { emoji: "🚢", word: "Barco" },
+        { emoji: "💡", word: "Bombilla" },
+        { emoji: "⚽", word: "Balón" },
+        { emoji: "🍞", word: "Bizcocho" },
+        { emoji: "👅", word: "Boca" },
+        { emoji: "👢", word: "Botas" },
+      ]},
+      C: { color: "#EAF3DE", textColor: "#3B6D11", items: [
+        { emoji: "🐇", word: "Conejo" },
+        { emoji: "🐊", word: "Cocodrilo" },
+        { emoji: "🐴", word: "Caballo" },
+        { emoji: "🦀", word: "Cangrejo" },
+        { emoji: "🦘", word: "Canguro" },
+        { emoji: "🦐", word: "Camarón" },
+        { emoji: "🐞", word: "Catarina" },
+        { emoji: "🦫", word: "Castor" },
+        { emoji: "🐐", word: "Cabra" },
+        { emoji: "🏠", word: "Casa" },
+        { emoji: "❤️", word: "Corazón" },
+        { emoji: "🍫", word: "Chocolate" },
+      ]},
+      D: { color: "#FAEEDA", textColor: "#854F0B", items: [
+        { emoji: "🐬", word: "Delfín" },
+        { emoji: "🦤", word: "Dodo" },
+        { emoji: "🦖", word: "Dinosaurio T-Rex" },
+        { emoji: "🦕", word: "Dinosaurio" },
+        { emoji: "🎲", word: "Dado" },
+        { emoji: "🦷", word: "Diente" },
+        { emoji: "💵", word: "Dinero" },
+        { emoji: "🔟", word: "Diez" },
+        { emoji: "🍪", word: "Dona" },
+        { emoji: "💎", word: "Diamante" },
+        { emoji: "🫵", word: "Dedos" },
+      ]},
+      E: { color: "#E6F1FB", textColor: "#185FA5", items: [
+        { emoji: "🐘", word: "Elefante" },
+        { emoji: "🦔", word: "Erizo" },
+        { emoji: "🦂", word: "Escorpión" },
+        { emoji: "⭐", word: "Estrella" },
+        { emoji: "🏫", word: "Escuela" },
+        { emoji: "🥦", word: "Espinaca" },
+        { emoji: "👁️", word: "Espejo" },
+        { emoji: "🧹", word: "Escoba" },
+        { emoji: "🏇", word: "Equitación" },
+        { emoji: "🪳", word: "Escarabajo" },
+      ]},
+      F: { color: "#FBEAF0", textColor: "#993556", items: [
+        { emoji: "🦩", word: "Flamenco" },
+        { emoji: "🦭", word: "Foca" },
+        { emoji: "🦋", word: "Falena" },
+        { emoji: "🍓", word: "Fresa" },
+        { emoji: "🔥", word: "Fuego" },
+        { emoji: "🌸", word: "Flor" },
+        { emoji: "⚽", word: "Fútbol" },
+        { emoji: "🍔", word: "Frituras" },
+        { emoji: "🎸", word: "Flauta" },
+        { emoji: "🫐", word: "Fríjol" },
+      ]},
+      G: { color: "#EAF3DE", textColor: "#3B6D11", items: [
+        { emoji: "🐓", word: "Gallina" },
+        { emoji: "🐱", word: "Gato" },
+        { emoji: "🦍", word: "Gorila" },
+        { emoji: "🐓", word: "Gallo" },
+        { emoji: "🦗", word: "Grillo" },
+        { emoji: "🪲", word: "Gusano" },
+        { emoji: "🔮", word: "Globo" },
+        { emoji: "🥚", word: "Galleta" },
+        { emoji: "🧤", word: "Guante" },
+        { emoji: "🌻", word: "Girasol" },
+        { emoji: "🧶", word: "Gorro" },
+        { emoji: "🦎", word: "Gecko" },
+      ]},
+      H: { color: "#FAEEDA", textColor: "#854F0B", items: [
+        { emoji: "🦛", word: "Hipópotamo" },
+        { emoji: "🐜", word: "Hormiga" },
+        { emoji: "🐹", word: "Hámster" },
+        { emoji: "🪡", word: "Hilo" },
+        { emoji: "🌺", word: "Hibisco" },
+        { emoji: "🦴", word: "Hueso" },
+        { emoji: "🥚", word: "Huevo" },
+        { emoji: "🍄", word: "Hongo" },
+        { emoji: "🏠", word: "Hogar" },
+        { emoji: "🍦", word: "Helado" },
+      ]},
+      I: { color: "#FBEAF0", textColor: "#993556", items: [
+        { emoji: "🦎", word: "Iguana" },
+        { emoji: "🧊", word: "Iglú" },
+        { emoji: "🌈", word: "Iris" },
+        { emoji: "⛪", word: "Iglesia" },
+        { emoji: "🏝️", word: "Isla" },
+        { emoji: "💡", word: "Idea" },
+        { emoji: "🐛", word: "Insecto" },
+        { emoji: "💻", word: "Internet" },
+      ]},
+      J: { color: "#FAECE7", textColor: "#993C1D", items: [
+        { emoji: "🦒", word: "Jirafa" },
+        { emoji: "🐗", word: "Jabalí" },
+        { emoji: "🍗", word: "Jamón" },
+        { emoji: "🧼", word: "Jabón" },
+        { emoji: "🌹", word: "Jazmín" },
+        { emoji: "🧸", word: "Juguete" },
+        { emoji: "🤼", word: "Judo" },
+        { emoji: "⚽", word: "Juego" },
+        { emoji: "🧃", word: "Jugo" },
+      ]},
+      K: { color: "#E6F1FB", textColor: "#185FA5", items: [
+        { emoji: "🐨", word: "Koala" },
+        { emoji: "🦘", word: "Kangúro" },
+        { emoji: "🥝", word: "Kiwi" },
+        { emoji: "🥋", word: "Karate" },
+        { emoji: "🧨", word: "Konfeti" },
+      ]},
+      L: { color: "#EAF3DE", textColor: "#3B6D11", items: [
+        { emoji: "🦁", word: "León" },
+        { emoji: "🦜", word: "Loro" },
+        { emoji: "🐺", word: "Lobo" },
+        { emoji: "🦎", word: "Lagartija" },
+        { emoji: "🦙", word: "Llama" },
+        { emoji: "🦞", word: "Langosta" },
+        { emoji: "🪷", word: "Libélula" },
+        { emoji: "🍋", word: "Limón" },
+        { emoji: "🌙", word: "Luna" },
+        { emoji: "📚", word: "Libro" },
+        { emoji: "🧶", word: "Lana" },
+        { emoji: "🦅", word: "Lechuza" },
+      ]},
+      M: { color: "#FAEEDA", textColor: "#854F0B", items: [
+        { emoji: "🦋", word: "Mariposa" },
+        { emoji: "🐒", word: "Mono" },
+        { emoji: "🦣", word: "Mamut" },
+        { emoji: "🦝", word: "Mapache" },
+        { emoji: "🦨", word: "Mofeta" },
+        { emoji: "🐬", word: "Manatí" },
+        { emoji: "🦇", word: "Murciélago" },
+        { emoji: "🪰", word: "Mosca" },
+        { emoji: "🍎", word: "Manzana" },
+        { emoji: "🌊", word: "Mar" },
+        { emoji: "🍯", word: "Miel" },
+        { emoji: "🌼", word: "Margarita" },
+      ]},
+      N: { color: "#FBEAF0", textColor: "#993556", items: [
+        { emoji: "🦦", word: "Nutria" },
+        { emoji: "⛄", word: "Nieve" },
+        { emoji: "☁️", word: "Nube" },
+        { emoji: "🏊", word: "Natación" },
+        { emoji: "🌱", word: "Naturaleza" },
+        { emoji: "🦅", word: "Nido" },
+        { emoji: "🥆", word: "Nuez" },
+        { emoji: "🌌", word: "Noche" },
+        { emoji: "🚢", word: "Nave" },
+      ]},
+      "Ñ": { color: "#EEEDFE", textColor: "#3C3489", items: [
+        { emoji: "🦩", word: "Ñandú" },
+        { emoji: "🍠", word: "Ñame" },
+        { emoji: "🦬", word: "Ñu" },
+        { emoji: "🌼", word: "Ñopal" },
+        { emoji: "🥇", word: "Ñoqu" },
+      ]},
+      O: { color: "#EAF3DE", textColor: "#3B6D11", items: [
+        { emoji: "🐻", word: "Oso" },
+        { emoji: "🐻‍❄️", word: "Oso polar" },
+        { emoji: "🐑", word: "Oveja" },
+        { emoji: "🦧", word: "Orangután" },
+        { emoji: "🦪", word: "Ostra" },
+        { emoji: "🌊", word: "Ola" },
+        { emoji: "🧿", word: "Ojo" },
+        { emoji: "🍑", word: "Oreja" },
+      ]},
+      P: { color: "#FAECE7", textColor: "#993C1D", items: [
+        { emoji: "🐧", word: "Pingüino" },
+        { emoji: "🐕", word: "Perro" },
+        { emoji: "🦆", word: "Pato" },
+        { emoji: "🐟", word: "Pez" },
+        { emoji: "🕊️", word: "Paloma" },
+        { emoji: "🐼", word: "Panda" },
+        { emoji: "🦚", word: "Pavo real" },
+        { emoji: "🦥", word: "Perezoso" },
+        { emoji: "🐡", word: "Pez globo" },
+        { emoji: "🍍", word: "Piña" },
+        { emoji: "🍌", word: "Plátano" },
+        { emoji: "🐍", word: "Python" },
+      ]},
+      Q: { color: "#E6F1FB", textColor: "#185FA5", items: [
+        { emoji: "🦋", word: "Quetzal" },
+        { emoji: "🧀", word: "Queso" },
+        { emoji: "🏠", word: "Quinta" },
+        { emoji: "🔒", word: "Querer" },
+        { emoji: "🌱", word: "Quelite" },
+      ]},
+      R: { color: "#FBEAF0", textColor: "#993556", items: [
+        { emoji: "🐸", word: "Rana" },
+        { emoji: "🐀", word: "Rata" },
+        { emoji: "🐁", word: "Ratón" },
+        { emoji: "🦏", word: "Rinoceronte" },
+        { emoji: "🦎", word: "Reptil" },
+        { emoji: "🦁", word: "Rugido" },
+        { emoji: "🌹", word: "Rosa" },
+        { emoji: "🤖", word: "Robot" },
+        { emoji: "🛹", word: "Rueda" },
+        { emoji: "⚡", word: "Rayo" },
+      ]},
+      S: { color: "#EAF3DE", textColor: "#3B6D11", items: [
+        { emoji: "🐍", word: "Serpiente" },
+        { emoji: "🐙", word: "Sepia" },
+        { emoji: "🦑", word: "Sepia" },
+        { emoji: "☀️", word: "Sol" },
+        { emoji: "🍄", word: "Seta" },
+        { emoji: "🤸", word: "Salto" },
+        { emoji: "🧦", word: "Sandalia" },
+        { emoji: "🍉", word: "Sandía" },
+        { emoji: "🍲", word: "Sopa" },
+      ]},
+      T: { color: "#FAEEDA", textColor: "#854F0B", items: [
+        { emoji: "🐢", word: "Tortuga" },
+        { emoji: "🦈", word: "Tiburón" },
+        { emoji: "🐅", word: "Tigre" },
+        { emoji: "🦡", word: "Tejón" },
+        { emoji: "🍅", word: "Tomate" },
+        { emoji: "🚆", word: "Tren" },
+        { emoji: "🌲", word: "Tronco" },
+        { emoji: "🍔", word: "Taco" },
+        { emoji: "🎺", word: "Trompeta" },
+        { emoji: "🫕", word: "Taza" },
+      ]},
+      U: { color: "#EEEDFE", textColor: "#3C3489", items: [
+        { emoji: "🍇", word: "Uva" },
+        { emoji: "🦄", word: "Unicornio" },
+        { emoji: "🐦‍⬛", word: "Urraca" },
+        { emoji: "1️⃣", word: "Uno" },
+        { emoji: "🦶", word: "Uña" },
+        { emoji: "☂️", word: "Umbrela" },
+        { emoji: "🌌", word: "Universo" },
+      ]},
+      V: { color: "#FAECE7", textColor: "#993C1D", items: [
+        { emoji: "🐮", word: "Vaca" },
+        { emoji: "🦌", word: "Venado" },
+        { emoji: "🧛", word: "Vampiro" },
+        { emoji: "🍷", word: "Vid" },
+        { emoji: "🛳️", word: "Velero" },
+        { emoji: "🌋", word: "Volcán" },
+        { emoji: "🦺", word: "Vestido" },
+      ]},
+      W: { color: "#E6F1FB", textColor: "#185FA5", items: [
+        { emoji: "🧇", word: "Waffle" },
+        { emoji: "🌊", word: "Wave" },
+        { emoji: "🚶", word: "Walking" },
+        { emoji: "🐻", word: "Wombat" },
+      ]},
+      X: { color: "#FBEAF0", textColor: "#993556", items: [
+        { emoji: "🎹", word: "Xilofón" },
+        { emoji: "❌", word: "X" },
+        { emoji: "🦎", word: "Xenops" },
+        { emoji: "🌱", word: "Xenofita" },
+      ]},
+      Y: { color: "#EAF3DE", textColor: "#3B6D11", items: [
+        { emoji: "🐂", word: "Yak" },
+        { emoji: "🦤", word: "Yaguareté" },
+        { emoji: "🥛", word: "Yogur" },
+        { emoji: "🧘", word: "Yoga" },
+        { emoji: "⛵", word: "Yate" },
+        { emoji: "🥚", word: "Yema" },
+        { emoji: "🫙", word: "Yerba" },
+      ]},
+      Z: { color: "#FAEEDA", textColor: "#854F0B", items: [
+        { emoji: "🦓", word: "Cebra" },
+        { emoji: "🦊", word: "Zorro" },
+        { emoji: "🦟", word: "Zancudo" },
+        { emoji: "👟", word: "Zapato" },
+        { emoji: "🍒", word: "Zarza" },
+        { emoji: "🧃", word: "Zumo" },
+        { emoji: "🧄", word: "Zanahoria" },
+      ]},
+    };
+
+    const coloresData = {
+      "Rojo": { color: "#FCEBEB", textColor: "#A32D2D", items: [
+        { emoji: "\u{1F34E}", word: "Manzana" },
+        { emoji: "\u{1F353}", word: "Fresa" },
+        { emoji: "\u{1F345}", word: "Tomate" },
+        { emoji: "\u{1F339}", word: "Rosa" },
+        { emoji: "\u{2764}\u{FE0F}", word: "Coraz\xF3n" },
+        { emoji: "\u{1F692}", word: "Cami\xF3n" },
+        { emoji: "\u{1F980}", word: "Cangrejo" },
+        { emoji: "\u{1F9E7}", word: "Regalo" },
+        { emoji: "\u{1F321}\u{FE0F}", word: "Caliente" },
+        { emoji: "\u{1F98E}", word: "Flamenco" },
+        { emoji: "\u{1F6D1}", word: "Parada" },
+        { emoji: "\u{1F352}", word: "Cereza" },
+      ]},
+      "Amarillo": { color: "#FAEEDA", textColor: "#854F0B", items: [
+        { emoji: "\u{2600}\u{FE0F}", word: "Sol" },
+        { emoji: "\u{1F34B}", word: "Lim\xF3n" },
+        { emoji: "\u{1F33B}", word: "Girasol" },
+        { emoji: "\u{1F34C}", word: "Banana" },
+        { emoji: "\u{1F414}", word: "Pollito" },
+        { emoji: "\u{1F9C5}", word: "Ma\xEDz" },
+        { emoji: "\u{1F31F}", word: "Estrella" },
+        { emoji: "\u{1F4A1}", word: "Bombilla" },
+        { emoji: "\u{1F6F5}", word: "Taxi" },
+        { emoji: "\u{1F951}", word: "Pera" },
+        { emoji: "\u{1F6D6}", word: "Mantequilla" },
+        { emoji: "\u{1F36F}", word: "Miel" },
+      ]},
+      "Verde": { color: "#EAF3DE", textColor: "#3B6D11", items: [
+        { emoji: "\u{1F33F}", word: "Hoja" },
+        { emoji: "\u{1F438}", word: "Rana" },
+        { emoji: "\u{1F966}", word: "Br\xF3coli" },
+        { emoji: "\u{1F34F}", word: "Manzana" },
+        { emoji: "\u{1F40D}", word: "Serpiente" },
+        { emoji: "\u{1F331}", word: "Planta" },
+        { emoji: "\u{1F951}", word: "Aguacate" },
+        { emoji: "\u{1F333}", word: "\xC1rbol" },
+        { emoji: "\u{1FAB8}", word: "Cactus" },
+        { emoji: "\u{1F952}", word: "Pepino" },
+        { emoji: "\u{1F96C}", word: "Lechuga" },
+        { emoji: "\u{1F350}", word: "Pera" },
+      ]},
+      "Azul": { color: "#E6F1FB", textColor: "#185FA5", items: [
+        { emoji: "\u{1F30A}", word: "Mar" },
+        { emoji: "\u{1F4A7}", word: "Agua" },
+        { emoji: "\u{1F30C}", word: "Cielo" },
+        { emoji: "\u{1F98B}", word: "Mariposa" },
+        { emoji: "\u{1F6A2}", word: "Barco" },
+        { emoji: "\u{1F9E2}", word: "Gorro" },
+        { emoji: "\u{1F42C}", word: "Delf\xEDn" },
+        { emoji: "\u{1F4A6}", word: "Gota" },
+        { emoji: "\u{1F426}", word: "P\xE1jaro" },
+        { emoji: "\u{1F9CA}", word: "Hielo" },
+        { emoji: "\u{1F6F8}", word: "OVNI" },
+        { emoji: "\u{1F3CA}", word: "Nataci\xF3n" },
+      ]},
+      "Naranja": { color: "#FAECE7", textColor: "#993C1D", items: [
+        { emoji: "\u{1F34A}", word: "Naranja" },
+        { emoji: "\u{1F955}", word: "Zanahoria" },
+        { emoji: "\u{1F383}", word: "Calabaza" },
+        { emoji: "\u{1F98A}", word: "Zorro" },
+        { emoji: "\u{1F525}", word: "Fuego" },
+        { emoji: "\u{1F980}", word: "Cangrejo" },
+        { emoji: "\u{1F9E1}", word: "Coraz\xF3n" },
+        { emoji: "\u{1F344}", word: "Hongo" },
+        { emoji: "\u{1F351}", word: "Melocot\xF3n" },
+        { emoji: "\u{1F6F5}", word: "Moto" },
+        { emoji: "\u{1F985}", word: "Tucano" },
+        { emoji: "\u{1FAB5}", word: "Coral" },
+      ]},
+      "Morado": { color: "#EEEDFE", textColor: "#3C3489", items: [
+        { emoji: "\u{1F347}", word: "Uva" },
+        { emoji: "\u{1F346}", word: "Berenjena" },
+        { emoji: "\u{1F338}", word: "Flor lila" },
+        { emoji: "\u{1F52E}", word: "Cristal" },
+        { emoji: "\u{1FAB5}", word: "Mora" },
+        { emoji: "\u{1F419}", word: "Pulpo" },
+        { emoji: "\u{1F9C1}", word: "Pastel" },
+        { emoji: "\u{1F98B}", word: "Mariposa" },
+        { emoji: "\u{1FAD0}", word: "Lavanda" },
+        { emoji: "\u{1F9E3}", word: "Bufanda" },
+        { emoji: "\u{1F48E}", word: "Amatista" },
+        { emoji: "\u{1F9DE}\u{FE0F}", word: "Mago" },
+      ]},
+      "Rosado": { color: "#FBEAF0", textColor: "#993556", items: [
+        { emoji: "\u{1F338}", word: "Flor" },
+        { emoji: "\u{1F437}", word: "Cerdito" },
+        { emoji: "\u{1F33A}", word: "Hibisco" },
+        { emoji: "\u{1F370}", word: "Pastel" },
+        { emoji: "\u{1F9F8}", word: "Peluche" },
+        { emoji: "\u{1FA77}", word: "Coraz\xF3n" },
+        { emoji: "\u{1F353}", word: "Fresa" },
+        { emoji: "\u{1F98E}", word: "Flamenco" },
+        { emoji: "\u{1F380}", word: "Lazo" },
+        { emoji: "\u{1F366}", word: "Helado" },
+        { emoji: "\u{1F9B6}", word: "U\xF1as" },
+        { emoji: "\u{1F35E}", word: "Pan" },
+      ]},
+      "Negro": { color: "#e8e8e8", textColor: "#2C2C2A", items: [
+        { emoji: "\u{1F5A4}", word: "Coraz\xF3n" },
+        { emoji: "\u{1F427}", word: "Ping\xFCino" },
+        { emoji: "\u{1F43E}", word: "Huellas" },
+        { emoji: "\u{1F426}\u{200D}\u{2B1B}", word: "P\xE1jaro" },
+        { emoji: "\u{1F311}", word: "Luna" },
+        { emoji: "\u{1F576}\u{FE0F}", word: "Gafas" },
+        { emoji: "\u{1F43A}", word: "Lobo" },
+        { emoji: "\u{1F408}", word: "Gato" },
+        { emoji: "\u{1F30C}", word: "Noche" },
+        { emoji: "\u{1F4F7}", word: "C\xE1mara" },
+        { emoji: "\u{1F3A4}", word: "Micr\xF3fono" },
+        { emoji: "\u{2663}\u{FE0F}", word: "Tr\xE9bol" },
+      ]},
+      "Blanco": { color: "#f4f4f0", textColor: "#5F5E5A", items: [
+        { emoji: "\u{1F90D}", word: "Coraz\xF3n" },
+        { emoji: "\u{26C4}", word: "Nieve" },
+        { emoji: "\u{1F411}", word: "Oveja" },
+        { emoji: "\u{1F95B}", word: "Leche" },
+        { emoji: "\u{1F4DC}", word: "Papel" },
+        { emoji: "\u{2601}\u{FE0F}", word: "Nube" },
+        { emoji: "\u{1F9C6}", word: "Palomita" },
+        { emoji: "\u{1F9CA}", word: "Hielo" },
+        { emoji: "\u{1FAF3}", word: "Mano" },
+        { emoji: "\u{1F54A}\u{FE0F}", word: "Paloma" },
+        { emoji: "\u{1F433}", word: "Ballena" },
+        { emoji: "\u{1F9C4}", word: "Ajo" },
+      ]},
+      "Caf\u00e9": { color: "#f5ede6", textColor: "#6b3a2a", items: [
+        { emoji: "\u{1F36B}", word: "Chocolate" },
+        { emoji: "\u{2615}", word: "Caf\xE9" },
+        { emoji: "\u{1F35E}", word: "Pan" },
+        { emoji: "\u{1F43B}", word: "Osito" },
+        { emoji: "\u{1F330}", word: "Casta\xF1a" },
+        { emoji: "\u{1F6AA}", word: "Madera" },
+        { emoji: "\u{1F354}", word: "Hamburguesa" },
+        { emoji: "\u{1F412}", word: "Mono" },
+        { emoji: "\u{1F98C}", word: "Venado" },
+        { emoji: "\u{1F9B4}", word: "Hueso" },
+        { emoji: "\u{1F36A}", word: "Galleta" },
+        { emoji: "\u{1F35C}", word: "Waffles" },
+      ]},
+    };
+
+    const animalesData = [
+      // Mascotas y granja
+      { emoji: "🐱", word: "Gato",           sub: "miaau miaau" },
+      { emoji: "🐈", word: "Gato negro",     sub: "miaau miaau" },
+      { emoji: "🐶", word: "Perro",          sub: "guau guau" },
+      { emoji: "🐕", word: "Perro guía",  sub: "guau guau" },
+      { emoji: "🐩", word: "Caniche",        sub: "guau guau" },
+      { emoji: "🐮", word: "Vaca",           sub: "muuuu muuuu" },
+      { emoji: "🐷", word: "Cerdo",          sub: "oinc oinc" },
+      { emoji: "🐴", word: "Caballo",        sub: "jiiii jiiii" },
+      { emoji: "🐎", word: "Caballo carrera",sub: "jiiii jiiii" },
+      { emoji: "🐑", word: "Oveja",          sub: "beee beee" },
+      { emoji: "🐏", word: "Carnero",        sub: "beee beee" },
+      { emoji: "🐐", word: "Cabra",          sub: "meee meee" },
+      { emoji: "🐇", word: "Conejo",         sub: "saltando" },
+      { emoji: "🐓", word: "Gallo",          sub: "quiquiriqui" },
+      { emoji: "🐔", word: "Pollo",          sub: "pio pio pio" },
+      { emoji: "🐹", word: "Hámster",     sub: "chiic chiic" },
+      { emoji: "🐀", word: "Rata",           sub: "chiic chiic" },
+      { emoji: "🐁", word: "Ratón",       sub: "chiic chiic" },
+      // Animales salvajes grandes
+      { emoji: "🦁", word: "León",        sub: "groaaar" },
+      { emoji: "🐅", word: "Tigre",          sub: "groaaar" },
+      { emoji: "🐆", word: "Leopardo",       sub: "groaaar" },
+      { emoji: "🐻", word: "Oso",            sub: "groaaar" },
+      { emoji: "🐻‍❄️", word: "Oso polar", sub: "en el hielo" },
+      { emoji: "🐨", word: "Koala",          sub: "durmiendo" },
+      { emoji: "🦘", word: "Canguro",        sub: "saltando" },
+      { emoji: "🐼", word: "Panda",          sub: "comiendo" },
+      { emoji: "🐒", word: "Mono",           sub: "uuuh uuuh" },
+      { emoji: "🦍", word: "Gorila",         sub: "uuuh uuuh" },
+      { emoji: "🦧", word: "Orangután",   sub: "uuuh uuuh" },
+      { emoji: "🦒", word: "Jirafa",         sub: "cuello largo" },
+      { emoji: "🐘", word: "Elefante",       sub: "tuuuu tuuuu" },
+      { emoji: "🦣", word: "Mamut",          sub: "tuuuu tuuuu" },
+      { emoji: "🦏", word: "Rinoceronte",    sub: "fuerte" },
+      { emoji: "🦛", word: "Hipópotamo",  sub: "en el río" },
+      { emoji: "🦓", word: "Cebra",          sub: "rayas negras" },
+      { emoji: "🦬", word: "Bisonte",        sub: "groaaar" },
+      { emoji: "🐃", word: "Búfalo",      sub: "groaaar" },
+      { emoji: "🐂", word: "Buey",           sub: "muuuu" },
+      { emoji: "🐗", word: "Jabalí",      sub: "gruuuñ" },
+      { emoji: "🦌", word: "Venado",         sub: "en el bosque" },
+      { emoji: "🦥", word: "Perezoso",       sub: "despacito" },
+      { emoji: "🦦", word: "Nutria",         sub: "en el río" },
+      { emoji: "🦨", word: "Mofeta",         sub: "cuidado" },
+      { emoji: "🦡", word: "Tejón",       sub: "en la madriguera" },
+      { emoji: "🦔", word: "Erizo",          sub: "pinchoso" },
+      { emoji: "🦇", word: "Murciélago",  sub: "de noche" },
+      { emoji: "🐿️", word: "Ardilla",sub: "saltando" },
+      { emoji: "🦫", word: "Castor",         sub: "construyendo" },
+      { emoji: "🦝", word: "Mapache",        sub: "astuto" },
+      { emoji: "🦙", word: "Llama",          sub: "en los andes" },
+      { emoji: "🫏", word: "Burro",          sub: "jiiii jooo" },
+      // Aves
+      { emoji: "🦅", word: "Águila",      sub: "volando alto" },
+      { emoji: "🕊️", word: "Paloma", sub: "curruuu curruuu" },
+      { emoji: "🦚", word: "Pavo real",      sub: "plumas de colores" },
+      { emoji: "🦩", word: "Flamenco",       sub: "pata arriba" },
+      { emoji: "🦢", word: "Cisne",          sub: "en el lago" },
+      { emoji: "🐧", word: "Pingüino",    sub: "en el hielo" },
+      { emoji: "🦜", word: "Loro",           sub: "habla habla" },
+      { emoji: "🦤", word: "Dodo",           sub: "extinto" },
+      { emoji: "🐦", word: "Pájaro",      sub: "volando" },
+      { emoji: "🐦‍⬛", word: "Pájaro negro", sub: "volando" },
+      // Reptiles y anfibios
+      { emoji: "🐍", word: "Serpiente",      sub: "siiii siiii" },
+      { emoji: "🦎", word: "Lagartija",      sub: "en la piedra" },
+      { emoji: "🐢", word: "Tortuga",        sub: "despacito" },
+      { emoji: "🐊", word: "Cocodrilo",      sub: "chuac chuac" },
+      { emoji: "🦖", word: "Dinosaurio",     sub: "groaaar" },
+      { emoji: "🦕", word: "Saurópodo",   sub: "cuello largo" },
+      { emoji: "🐸", word: "Rana",           sub: "croaac croaac" },
+      // Animales marinos
+      { emoji: "🐳", word: "Ballena",        sub: "tuuuu tuuuu" },
+      { emoji: "🐋", word: "Ballena azul",   sub: "enorme" },
+      { emoji: "🐬", word: "Delfín",      sub: "en el mar" },
+      { emoji: "🦭", word: "Foca",           sub: "auu auu" },
+      { emoji: "🦈", word: "Tiburón",     sub: "en el mar" },
+      { emoji: "🐟", word: "Pez",            sub: "en el agua" },
+      { emoji: "🐠", word: "Pez tropical",   sub: "en el mar" },
+      { emoji: "🐡", word: "Pez globo",      sub: "inflado" },
+      { emoji: "🐙", word: "Pulpo",          sub: "en el mar" },
+      { emoji: "🦑", word: "Calamar",        sub: "en el mar" },
+      { emoji: "🦐", word: "Camarón",     sub: "en el mar" },
+      { emoji: "🦞", word: "Langosta",       sub: "en el mar" },
+      { emoji: "🐌", word: "Caracol",        sub: "despacito" },
+      // Insectos y artrópodos
+      { emoji: "🐝", word: "Abeja",          sub: "buuuz buuuz" },
+      { emoji: "🦋", word: "Mariposa",       sub: "volando" },
+      { emoji: "🪷", word: "Libélula",    sub: "volando" },
+      { emoji: "🐜", word: "Hormiga",        sub: "trabajando" },
+      { emoji: "🐞", word: "Catarina",       sub: "puntitos" },
+      { emoji: "🦗", word: "Grillo",         sub: "cri cri cri" },
+      { emoji: "🪰", word: "Mosca",          sub: "zumbando" },
+      { emoji: "🪱", word: "Gusano",         sub: "despacito" },
+      { emoji: "🪲", word: "Escarabajo",     sub: "volando" },
+      { emoji: "🪳", word: "Cucaracha",      sub: "corriendo" },
+      { emoji: "🦟", word: "Mosquito",       sub: "buuuz buuuz" },
+      { emoji: "🕷️", word: "Araña", sub: "teje teje" },
+      { emoji: "🦂", word: "Escorpión",   sub: "pinchoso" },
+      { emoji: "🐛", word: "Oruga",          sub: "en la hoja" },
+    ];
+
+    const synth = window.speechSynthesis;
+    let voices = [];
+    function loadVoices() { voices = synth.getVoices(); }
+    loadVoices();
+    if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = loadVoices;
+
+    function speak(text) {
+      synth.cancel();
+      const utt = new SpeechSynthesisUtterance(text);
+      utt.lang = "es-MX"; utt.rate = 0.75; utt.pitch = 1.2;
+      const v = voices.find(v => v.lang.startsWith("es"));
+      if (v) utt.voice = v;
+      synth.speak(utt);
+    }
+
+    let currentTab = "letras";
+    let selectedKey = null;
+
+    function setTab(tab, btn) {
+      currentTab = tab;
+      selectedKey = null;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      render();
+      gtag('event', 'tab_change', { tab_name: tab });
+    }
+
+    function buildDetailPanel(key, data) {
+      const panel = document.createElement("div");
+      panel.className = "detail-panel";
+      panel.style.borderColor = data.textColor + "55";
+      panel.style.background = data.color;
+
+      const header = document.createElement("div");
+      header.className = "detail-header";
+      header.innerHTML = '<div class="detail-big-letter" style="color:' + data.textColor + '">' + key + '</div>';
+      panel.appendChild(header);
+
+      const grid = document.createElement("div");
+      grid.className = "detail-grid";
+
+      data.items.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "detail-card";
+        card.style.borderColor = data.textColor + "33";
+        card.innerHTML =
+          '<div class="detail-card-emoji">' + item.emoji + '</div>' +
+          '<div class="detail-card-word" style="color:' + data.textColor + '">' + item.word + '</div>';
+        card.onclick = (function(w) { return function() {
+          card.classList.remove("bounce"); void card.offsetWidth; card.classList.add("bounce");
+          speak(w);
+          gtag('event', 'word_tap', { word: w });
+        }; })(item.word);
+        grid.appendChild(card);
+      });
+
+      panel.appendChild(grid);
+      return panel;
+    }
+
+    function render() {
+      const area = document.getElementById("mainArea");
+      area.innerHTML = "";
+
+      if (currentTab === "animales") {
+        const grid = document.createElement("div");
+        grid.className = "grid-full";
+        animalesData.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "card animal-card";
+          card.innerHTML =
+            '<div class="card-emoji">' + item.emoji + '</div>' +
+            '<div class="card-word">' + item.word + '</div>' +
+            '<div class="card-sub">' + item.sub + '</div>';
+          card.onclick = (function(item) { return function() {
+            card.classList.remove("bounce"); void card.offsetWidth; card.classList.add("bounce");
+            speak(item.word + "... " + item.sub + "...");
+            gtag('event', 'animal_tap', { animal: item.word });
+          }; })(item);
+          grid.appendChild(card);
+        });
+        area.appendChild(grid);
+        return;
+      }
+
+      const split = document.createElement("div");
+      split.className = "split-layout";
+      const leftCol = document.createElement("div");
+      leftCol.className = "left-col";
+      const rightCol = document.createElement("div");
+      rightCol.className = "right-col";
+
+      const sourceData = currentTab === "letras" ? letrasData : coloresData;
+
+      Object.entries(sourceData).forEach(([key, data]) => {
+        const card = document.createElement("div");
+        const isVocal = currentTab === "letras" && VOCALES.has(key);
+
+        if (currentTab === "letras") {
+          card.className = "card letter-card";
+          card.style.background = data.color;
+          card.style.borderColor = data.textColor + "55";
+          card.innerHTML =
+            '<div class="card-letter" style="color:' + data.textColor + '">' + key + '</div>' +
+            '<div class="card-type" style="color:' + data.textColor + '">' + (isVocal ? "vocal" : "letra") + '</div>';
+        } else {
+          card.className = "card color-card";
+          card.style.background = data.color;
+          card.style.borderColor = data.textColor + "55";
+          card.innerHTML =
+            '<div class="card-emoji">' + data.items[0].emoji + '</div>' +
+            '<div class="card-label" style="color:' + data.textColor + '">' + key + '</div>';
+        }
+
+        if (selectedKey === key) card.style.outline = "2.5px solid " + data.textColor;
+
+        card.onclick = (function(k, d, vocal) { return function() {
+          card.classList.remove("bounce"); void card.offsetWidth; card.classList.add("bounce");
+          selectedKey = k;
+          leftCol.querySelectorAll(".card").forEach(c => c.style.outline = "");
+          card.style.outline = "2.5px solid " + d.textColor;
+          const label = currentTab === "letras"
+            ? (vocal ? "Vocal" : "Letra") + "... " + k
+            : "Color... " + k;
+          speak(label);
+          rightCol.innerHTML = "";
+          rightCol.appendChild(buildDetailPanel(
+            currentTab === "letras" ? (vocal ? "Vocal " : "Letra ") + k : "Color " + k,
+            d
+          ));
+          gtag('event', currentTab === "letras" ? 'letter_tap' : 'color_tap', { key: k });
+        }; })(key, data, isVocal);
+
+        leftCol.appendChild(card);
+      });
+
+      split.appendChild(leftCol);
+      split.appendChild(rightCol);
+      area.appendChild(split);
+    }
+
+    render();
+  </script>
+  <!-- Cloudflare Web Analytics -->
+  <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "32beebffe27547778401dbf677a7de03"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>
